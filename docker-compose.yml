@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Service Apache
+  apache:
+    image: httpd:2.4
+    container_name: apache_container
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./apache/my-vhost.conf:/usr/local/apache2/conf/httpd.conf
+    depends_on:
+      - php
+      - db
+    networks:
+      - lamp_network
+
+  # Service MySQL
+  db:
+    image: mysql:8.0
+    container_name: mysql_container
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: company
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - lamp_network
+
+  # Service PHP
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: php_container
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - lamp_network
+
+networks:
+  lamp_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
